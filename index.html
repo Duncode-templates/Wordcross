@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Word Cross Master</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet">
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+</head>
+<body>
+    <!-- Brand Loading Screen (Asset Cache) -->
+    <div id="brand-loading-screen">
+        <div class="brand-logo-container">
+            <div class="brand-text">WORD CROSS MASTER</div>
+            <div class="brand-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen" style="display: none;">
+        <div class="splash-content">
+            <div class="splash-progress-container">
+                <div id="splash-progress-bar" class="splash-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game UI -->
+    <div id="game-container" class="hidden">
+        <header>
+            <div class="header-left">
+                <button id="quit-btn" class="icon-btn-small" title="Quit to Menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+            </div>
+            <div class="level-indicator-centered">Level <span id="level-num">1</span></div>
+            <div class="header-right">
+                <div class="stat-bubble coins">
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffd700" stroke="#b38f00" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="7" fill="none" stroke="#b38f00" stroke-width="1" stroke-dasharray="2 2"/>
+                            <text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="950" fill="#b38f00" style="font-family: sans-serif;">$</text>
+                        </svg>
+                    </span>
+                    <span id="game-coin-count">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Home Screen Overlay -->
+        <div id="home-screen">
+            <div class="top-left-actions">
+                <div class="stat-bubble coins home-coins-btn clickable" id="home-coin-container">
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffd700" stroke="#b38f00" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="7" fill="none" stroke="#b38f00" stroke-width="1" stroke-dasharray="2 2"/>
+                            <text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="950" fill="#b38f00" style="font-family: sans-serif;">$</text>
+                        </svg>
+                    </span>
+                    <span id="coin-count">0</span>
+                </div>
+            </div>
+            <div class="top-right-actions">
+                <button id="mute-btn" class="icon-btn-small" title="Toggle Sound">
+                    <svg id="mute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                </button>
+                <button id="info-btn" class="icon-btn-small" title="Game Info">
+                    i
+                </button>
+            </div>
+            <div class="logo-area-new">
+                <div class="crazygames-badge">CrazyGames</div>
+                <h1 class="game-logo-3d">
+                    <span class="word">WORD</span>
+                    <span class="cross">CROSS</span>
+                    <span class="master">MASTER</span>
+                </h1>
+                <div id="home-level-display" class="home-level-label">Level 1</div>
+            </div>
+
+            <button id="play-btn">
+                <span class="play-icon">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" style="display: block;"><path d="M5 3l14 9-14 9V3z"/></svg>
+                </span>
+                PLAY
+            </button>
+            <div class="home-menu" style="flex-direction: row; gap: 15px; margin-top: 15px;">
+            </div>
+            
+            <div id="auth-container" class="home-footer" style="margin-top: 10px;">
+                <button id="login-btn" class="icon-btn-small" style="width: auto; padding: 5px 15px; border-radius: 20px;">
+                    Sign in to Save Progress
+                </button>
+            </div>
+            <!-- Progress indicators removed as requested -->
+            <!-- Banner container removed -->
+            
+            <!-- Floating Reward Button -->
+            <button id="floating-reward-btn" class="floating-reward-btn hidden" title="Claim Welcome Gift">
+                <div class="reward-icon-container">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="#ffd700" stroke="#b38f00" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10"/>
+                        <circle cx="12" cy="12" r="7" fill="none" stroke="#b38f00" stroke-width="1" stroke-dasharray="2 2"/>
+                        <text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="bold" fill="#b38f00" style="font-family: sans-serif;">$</text>
+                    </svg>
+                </div>
+                <span class="reward-btn-text">GIFT</span>
+            </button>
+        </div>
+
+
+        <main id="game-board">
+            <!-- Grid will be generated here -->
+            <div id="grid-container"></div>
+        </main>
+
+        <div id="ui-layer">
+            <div id="word-preview"></div>
+        </div>
+
+        <footer id="interaction-area">
+            <button id="bonus-btn" class="icon-btn wood-btn" title="Bonus Words">
+                <span class="bonus-badge">0</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m12 3 1.912 5.885h6.19l-5.007 3.638 1.912 5.885L12 14.771l-5.007 3.637 1.912-5.885-5.007-3.638h6.19L12 3z"/></svg>
+            </button>
+            <div id="wheel-container">
+                <svg id="wheel-svg" viewBox="0 0 300 300"></svg>
+                <div id="letter-wheel"></div>
+            </div>
+            
+            <div class="controls">
+                <button id="shuffle-btn" class="icon-btn wood-btn" title="Shuffle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                </button>
+                <button id="reward-ad-btn-game" class="icon-btn wood-btn reward-btn-game" title="Get 1000 Coins">
+                    <div class="reward-content">
+                        <div class="reward-icon-wrapper">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="#ffd700" stroke="#b38f00" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10"/>
+                                <circle cx="12" cy="12" r="7" fill="none" stroke="#b38f00" stroke-width="1" stroke-dasharray="2 1"/>
+                                <path d="M10 8l6 4-6 4V8z" fill="#b38f00"/>
+                            </svg>
+                        </div>
+                        <span class="reward-plus">1000</span>
+                    </div>
+                </button>
+                <button id="hint-btn" class="icon-btn wood-btn" title="Use Hint (240 Coins)">
+                    <div class="hint-container">
+                        <span class="hint-icon-large">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18h6M10 22h4M12 2v1a7 7 0 0 0-7 7v1c0 3 2 4 2 6h10c0-2 2-3 2-6v-1a7 7 0 0 0-7-7V2Z"/></svg>
+                        </span>
+                        <span class="hint-price-badge">240</span>
+                    </div>
+                </button>
+            </div>
+        </footer>
+
+        <!-- Toast / Success Messages -->
+        <div id="message-container"></div>
+    </div>
+
+
+    <!-- Bonus Words Modal -->
+    <div id="bonus-modal" class="modal hidden">
+        <div class="modal-content themed-modal">
+            <button class="close-modal">&times;</button>
+            <div class="modal-header-wood">
+                <h3 class="modal-title">Bonus Words</h3>
+            </div>
+            <div class="modal-body-garden">
+                <p class="modal-desc">Extra words discovered in this level!</p>
+                <div id="bonus-words-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="info-modal" class="modal hidden">
+        <div class="modal-content themed-modal">
+            <div class="modal-header-wood">
+                <h3 class="modal-title">Game Info</h3>
+                <button class="close-modal" id="close-info-modal">&times;</button>
+            </div>
+            <div class="modal-body-garden">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <p style="font-weight: 900; color: #6e4125; font-size: 1.2rem; margin-bottom: 5px;">Word Cross Master</p>
+                    <p style="font-size: 0.9rem; color: #4a2c19;">Created by <strong>Samuel Wilson</strong></p>
+                    <p style="font-size: 0.8rem; color: #b3520e; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        Brought to you by 
+                        <img src="https://files.crazygames.com/assets/2022/PNG/Default_Text_Dark.png" alt="CrazyGames" style="height: 18px; width: auto; vertical-align: middle;" referrerPolicy="no-referrer">
+                    </p>
+                </div>
+                <div class="tutorial-steps">
+                    <p class="tut-step">Connect letters to discover words and fill the crossword.</p>
+                    <p class="tut-step">Find hidden bonus words to earn extra rewards.</p>
+                    <p class="tut-step">Progress is automatically saved to your CrazyGames account.</p>
+                </div>
+                <!-- Reset Progress Section -->
+                <div style="margin-top: 15px; padding: 10px; background: rgba(244, 67, 54, 0.1); border-radius: 12px; text-align: center; border: 1px dashed #f44336;">
+                    <p style="font-size: 0.75rem; color: #f44336; margin-bottom: 8px; font-weight: bold;">Danger Zone</p>
+                    <button id="reset-prog-btn" style="background: #f44336; color: white; border: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 0.8rem; cursor: pointer; border-bottom: 3px solid #b71c1c; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 0.1s;" onmousedown="this.style.transform='translateY(2px)'; this.style.borderBottomWidth='1px'" onmouseup="this.style.transform='translateY(0)'; this.style.borderBottomWidth='3px'">
+                        RESET ALL PROGRESS
+                    </button>
+                    <p style="font-size: 0.65rem; color: #6e4125; margin-top: 8px;">Clears Local, Cloud, and Account data.</p>
+                </div>
+                <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(110, 65, 37, 0.2); display: flex; justify-content: space-around;">
+                    <a href="https://www.crazygames.com/terms-of-use" target="_blank" style="color: #6e4125; font-size: 0.8rem; text-decoration: underline;">Terms of Use</a>
+                    <a href="https://www.crazygames.com/privacy-policy" target="_blank" style="color: #6e4125; font-size: 0.8rem; text-decoration: underline;">Privacy Policy</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Word Meaning Modal -->
+    <div id="meaning-modal" class="modal hidden">
+        <div class="modal-content themed-modal">
+            <button class="close-modal">&times;</button>
+            <div class="modal-header-wood">
+                <h3 class="modal-title">Word Meaning</h3>
+            </div>
+            <div id="meaning-modal-body" class="modal-body-garden">
+                <!-- Content will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Overlay -->
+    <div id="tutorial-overlay" class="hidden">
+        <svg id="tutorial-mask-svg">
+            <defs>
+                <mask id="tutorial-mask">
+                    <rect width="100%" height="100%" fill="white"/>
+                    <rect id="tutorial-spotlight-rect" x="0" y="0" width="0" height="0" fill="black" rx="8"/>
+                    <circle id="tutorial-spotlight-circle" cx="0" cy="0" r="0" fill="black"/>
+                </mask>
+            </defs>
+            <rect width="100%" height="100%" fill="black" fill-opacity="0.7" mask="url(#tutorial-mask)"/>
+            <!-- This path will capture clicks on the darkened area while allowing them through the hole -->
+            <path id="tutorial-interaction-blocker" fill="transparent" pointer-events="auto" fill-rule="evenodd" d=""></path>
+        </svg>
+        <div id="tutorial-bubble" class="hidden">
+            <p id="tutorial-text"></p>
+            <button id="tutorial-next-btn">GOT IT</button>
+        </div>
+    </div>
+
+    <script src="common-words.js" type="module"></script>
+    <script src="meanings.js" type="module"></script>
+    <script src="levels.js" type="module"></script>
+    <script src="script.js" type="module"></script>
+</body>
+</html>
